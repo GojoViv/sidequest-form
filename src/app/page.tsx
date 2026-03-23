@@ -110,6 +110,7 @@ export default function SideQuestForm() {
     commitment: '',
     intent: '',
   })
+  const [agreedToTnC, setAgreedToTnC] = useState(false)
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
@@ -315,14 +316,38 @@ export default function SideQuestForm() {
                 />
               </div>
 
+              {/* T&C Checkbox */}
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <input
+                  type="checkbox"
+                  id="tnc"
+                  required
+                  checked={agreedToTnC}
+                  onChange={e => setAgreedToTnC(e.target.checked)}
+                  style={{ marginTop: '3px', accentColor: C.bronze, width: '15px', height: '15px', cursor: 'pointer', flexShrink: 0 }}
+                />
+                <label htmlFor="tnc" style={{ fontSize: '13px', color: C.muted, lineHeight: '1.5', cursor: 'pointer' }}>
+                  I have read and agree to the{' '}
+                  <a
+                    href="https://sidequest-bali-v1.vercel.app/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: C.bronze, textDecoration: 'underline' }}
+                  >
+                    Terms & Conditions
+                  </a>
+                  , including the no-refund policy.
+                </label>
+              </div>
+
               {error && (
                 <p style={{ color: '#c0392b', fontSize: '13px', margin: 0 }}>{error}</p>
               )}
 
               <button
                 type="submit"
-                disabled={loading || !form.batch || !form.commitment}
-                style={submitBtnStyle(loading || !form.batch || !form.commitment)}
+                disabled={loading || !form.batch || !form.commitment || !agreedToTnC}
+                style={submitBtnStyle(loading || !form.batch || !form.commitment || !agreedToTnC)}
               >
                 {loading ? 'Submitting...' : 'Sign up'}
               </button>

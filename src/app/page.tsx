@@ -1,101 +1,335 @@
-import Image from "next/image";
+'use client'
+import { useState, CSSProperties } from 'react'
 
-export default function Home() {
+const C = {
+  bg: '#F3EDE3',
+  surface: '#EDE6D8',
+  border: '#D4C8B4',
+  text: '#1A1814',
+  muted: '#8A7A68',
+  bronze: '#9A7B4F',
+  dark: '#1C1710',
+  white: '#FAF7F2',
+}
+
+const styles: Record<string, CSSProperties> = {
+  page: {
+    minHeight: '100vh',
+    backgroundColor: C.bg,
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    padding: '40px 20px 80px',
+  },
+  container: {
+    width: '100%',
+    maxWidth: '480px',
+  },
+  header: {
+    textAlign: 'center',
+    marginBottom: '32px',
+  },
+  logo: {
+    fontFamily: 'Georgia, "Times New Roman", serif',
+    fontSize: '13px',
+    letterSpacing: '0.2em',
+    color: C.bronze,
+    textTransform: 'uppercase' as const,
+    fontWeight: 400,
+    margin: 0,
+  },
+  subtitle: {
+    fontSize: '13px',
+    color: C.muted,
+    marginTop: '6px',
+    letterSpacing: '0.05em',
+    margin: '6px 0 0 0',
+  },
+  banner: {
+    backgroundColor: C.surface,
+    borderLeft: `3px solid ${C.bronze}`,
+    padding: '12px 16px',
+    borderRadius: '4px',
+    marginBottom: '28px',
+    fontSize: '12.5px',
+    color: C.muted,
+    lineHeight: '1.5',
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '20px',
+  },
+  fieldGroup: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '6px',
+  },
+  label: {
+    fontSize: '12px',
+    fontWeight: 500,
+    color: C.muted,
+    letterSpacing: '0.06em',
+    textTransform: 'uppercase' as const,
+  },
+  pillGroup: {
+    display: 'flex',
+    gap: '10px',
+    flexWrap: 'wrap' as const,
+  },
+  successBox: {
+    textAlign: 'center' as const,
+    padding: '48px 24px',
+    backgroundColor: C.surface,
+    borderRadius: '12px',
+    border: `1px solid ${C.border}`,
+  },
+  successTitle: {
+    fontFamily: 'Georgia, "Times New Roman", serif',
+    fontSize: '22px',
+    color: C.bronze,
+    marginBottom: '12px',
+    fontWeight: 400,
+    margin: '0 0 12px 0',
+  },
+  successSub: {
+    fontSize: '14px',
+    color: C.muted,
+    lineHeight: '1.6',
+    margin: 0,
+  },
+}
+
+export default function SideQuestForm() {
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    batch: '',
+    commitment: '',
+    intent: '',
+  })
+  const [loading, setLoading] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState('')
+  const [focused, setFocused] = useState<string | null>(null)
+
+  const inputStyle = (field: string): CSSProperties => ({
+    width: '100%',
+    padding: '13px 14px',
+    backgroundColor: C.white,
+    border: `1px solid ${focused === field ? C.bronze : C.border}`,
+    borderRadius: '6px',
+    fontSize: '15px',
+    color: C.text,
+    outline: 'none',
+    boxSizing: 'border-box' as const,
+    fontFamily: 'inherit',
+    transition: 'border-color 0.15s',
+  })
+
+  const textareaStyle = (field: string): CSSProperties => ({
+    width: '100%',
+    padding: '13px 14px',
+    backgroundColor: C.white,
+    border: `1px solid ${focused === field ? C.bronze : C.border}`,
+    borderRadius: '6px',
+    fontSize: '15px',
+    color: C.text,
+    outline: 'none',
+    boxSizing: 'border-box' as const,
+    fontFamily: 'inherit',
+    resize: 'vertical' as const,
+    minHeight: '90px',
+    transition: 'border-color 0.15s',
+  })
+
+  const pillStyle = (selected: boolean): CSSProperties => ({
+    padding: '10px 18px',
+    border: `1.5px solid ${selected ? C.bronze : C.border}`,
+    borderRadius: '100px',
+    backgroundColor: selected ? C.bronze : C.white,
+    color: selected ? C.white : C.text,
+    fontSize: '14px',
+    cursor: 'pointer',
+    transition: 'all 0.15s',
+    userSelect: 'none',
+    fontFamily: 'inherit',
+    letterSpacing: selected ? '0.01em' : '0',
+  })
+
+  const submitBtnStyle = (disabled: boolean): CSSProperties => ({
+    width: '100%',
+    padding: '15px',
+    backgroundColor: disabled ? C.muted : C.bronze,
+    color: C.white,
+    border: 'none',
+    borderRadius: '6px',
+    fontSize: '15px',
+    fontWeight: 500,
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    letterSpacing: '0.04em',
+    transition: 'background-color 0.15s',
+    fontFamily: 'inherit',
+    marginTop: '4px',
+  })
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (data.success) {
+        setSubmitted(true)
+      } else {
+        setError(data.error || 'Something went wrong. Please try again.')
+      }
+    } catch {
+      setError('Network error. Please check your connection and try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div style={styles.page}>
+      <div style={styles.container}>
+        {/* Header */}
+        <div style={styles.header}>
+          <p style={styles.logo}>The Side Quest</p>
+          <p style={styles.subtitle}>Bali · May 2026</p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        {submitted ? (
+          <div style={styles.successBox}>
+            <p style={styles.successTitle}>✦ You&rsquo;re in. Watch your inbox.</p>
+            <p style={styles.successSub}>We&rsquo;ll be in touch with details soon.</p>
+          </div>
+        ) : (
+          <>
+            {/* Banner */}
+            <div style={styles.banner}>
+              Limited early bird spots. Payment links will be shared after sign-up.
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} style={styles.form}>
+              {/* Full Name */}
+              <div style={styles.fieldGroup}>
+                <label style={styles.label}>Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={e => setForm({ ...form, name: e.target.value })}
+                  onFocus={() => setFocused('name')}
+                  onBlur={() => setFocused(null)}
+                  style={inputStyle('name')}
+                  placeholder="Your full name"
+                />
+              </div>
+
+              {/* Email */}
+              <div style={styles.fieldGroup}>
+                <label style={styles.label}>Email Address *</label>
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={e => setForm({ ...form, email: e.target.value })}
+                  onFocus={() => setFocused('email')}
+                  onBlur={() => setFocused(null)}
+                  style={inputStyle('email')}
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              {/* Phone */}
+              <div style={styles.fieldGroup}>
+                <label style={styles.label}>Phone Number *</label>
+                <input
+                  type="text"
+                  required
+                  value={form.phone}
+                  onChange={e => setForm({ ...form, phone: e.target.value })}
+                  onFocus={() => setFocused('phone')}
+                  onBlur={() => setFocused(null)}
+                  style={inputStyle('phone')}
+                  placeholder="WhatsApp preferred"
+                />
+              </div>
+
+              {/* Batch */}
+              <div style={styles.fieldGroup}>
+                <label style={styles.label}>Select your preferred batch *</label>
+                <div style={styles.pillGroup}>
+                  {['May 9 – 17', 'May 17 – 25'].map(opt => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setForm({ ...form, batch: opt })}
+                      style={pillStyle(form.batch === opt)}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Commitment */}
+              <div style={styles.fieldGroup}>
+                <label style={styles.label}>Are you planning to secure your spot if selected? *</label>
+                <div style={styles.pillGroup}>
+                  {['Yes', 'Need more information'].map(opt => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setForm({ ...form, commitment: opt })}
+                      style={pillStyle(form.commitment === opt)}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Intent */}
+              <div style={styles.fieldGroup}>
+                <label style={styles.label}>What are you most excited to experience in Bali?</label>
+                <textarea
+                  value={form.intent}
+                  onChange={e => setForm({ ...form, intent: e.target.value })}
+                  onFocus={() => setFocused('intent')}
+                  onBlur={() => setFocused(null)}
+                  style={textareaStyle('intent')}
+                  placeholder="Share what draws you to this experience..."
+                  rows={3}
+                />
+              </div>
+
+              {error && (
+                <p style={{ color: '#c0392b', fontSize: '13px', margin: 0 }}>{error}</p>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || !form.batch || !form.commitment}
+                style={submitBtnStyle(loading || !form.batch || !form.commitment)}
+              >
+                {loading ? 'Submitting...' : 'Sign up'}
+              </button>
+            </form>
+          </>
+        )}
+      </div>
     </div>
-  );
+  )
 }
